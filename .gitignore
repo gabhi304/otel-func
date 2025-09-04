@@ -1,0 +1,21 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Azure Functions local
+bin/
+obj/
+local.settings.json

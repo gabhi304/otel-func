@@ -1,0 +1,24 @@
+otelcol.receiver.otlp "ingest" {
+grpc { endpoint = "0.0.0.0:4317" }
+http { endpoint = "0.0.0.0:4318" }
+}
+otelcol.processor.batch "b" {}
+
+otelcol.exporter.otlp "to_tempo" {
+client { endpoint = "http://tempo:4317" tls { insecure = true } }
+}
+otelcol.exporter.loki "to_loki" {
+endpoint = "http://loki:3100/loki/api/v1/push"
+labels = { job = "azure-func-java" }
+}
+otelcol.exporter.prometheusremotewrite "to_mimir" {
+endpoint = "http://mimir:9009/api/v1/push"
+}
+
+otelcol.service "svc" {
+pipelines = [
+{ type="traces", receivers=[otelcol.receiver.otlp.ingest], processors=[otelcol.processor.batch.b], exporters=[otelcol.exporter.otlp.to_tempo] },
+{ type="metrics", receivers=[otelcol.receiver.otlp.ingest], processors=[otelcol.processor.batch.b], exporters=[otelcol.exporter.prometheusremotewrite.to_mimir] },
+{ type="logs",    receivers=[otelcol.receiver.otlp.ingest], processors=[otelcol.processor.batch.b], exporters=[otelcol.exporter.loki.to_loki] },
+]
+}
